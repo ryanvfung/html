@@ -22,10 +22,13 @@
         "jade": "^1.11.0",
         "minify": "^1.4.20",
         "jshint": "^2.8.0",
-        "csslint": "^0.10.0"
+        "csslint": "^0.10.0",
+        "html5-lint": "^0.3.0"
     },
     "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1",
+        "test": "npm run test:html && npm run check:dist",
+        "test:html": "node tests/html5-lint.js",
+        "check:dist": "node tests/check-dist.js",
 
         "scss": "node-sass src/z52.scss dist/z52.css --linefeed crlf",
 
