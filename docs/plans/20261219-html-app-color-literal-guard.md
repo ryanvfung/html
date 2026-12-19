@@ -36,15 +36,16 @@
 1. Walk `src/styles` and `src/pug` under the root, sorted, keeping `.scss`, `.css`, `.pug`; skip `EXCLUDED_FILES`.
 2. `stripped = stripComments(source)`; split into segments at `{`, `}`, `;` and `\n`, remembering each segment's terminator.
 3. A segment is a declaration when its terminator is not `{` and it contains `:`; scan only the text after its first `:`.
-4. Color pattern (fresh regex per call, or `lastIndex = 0`): `/#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![0-9a-zA-Z_-])|\b(?:rgba?|hsla?)\(/g`.
+4. Color pattern (fresh regex per call, or `lastIndex = 0`): `/#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![0-9a-zA-Z_-])|\b(?:rgba?|hsla?)\(/gi`.
 5. Print one `<relative posix path>: <literal>` line per match (file order, then source order); any violation sets exit 1.
 6. Clean: `check-color-literals: <N> files scanned; no raw color literals`.
 7. Any thrown error (unreadable root, missing scanned dir): `check-color-literals: <message>` on stderr, exit 2.
+8. Run the CLI only when executed directly (`if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main();`), so the unit tests can import the module without side effects.
 
 **Delegable:** yes
 
 **Acceptance:**
-- [ ] CLI on the real tree exits 0 and prints the summary shape (`pre-state: 12 files scanned (9 styles + 3 pug), 0 literals at 551fb75 on 2026-12-19`): `node v6/scripts/check-color-literals.mjs` → `/^check-color-literals: \d+ files scanned; no raw color literals$/`.
+- [ ] CLI on the real tree exits 0 and prints the summary shape (`pre-state: 12 files scanned (9 styles + 3 pug), 0 literals at 551fb75 on 2026-12-19`): `node v6/scripts/check-color-literals.mjs` → `/^check-color-literals: 12 files scanned; no raw color literals$/`.
 - [ ] A fixture root with `src/styles/bad.scss` containing `color: #fff;` and an empty `src/pug/` (so the walk completes) exits 1 and prints `src/styles/bad.scss: #fff` (`pre-state: no CLI exists; 0 violation lines`).
 - [ ] A root without the scanned dirs exits 2 with `check-color-literals: ` on stderr (`pre-state: no CLI exists; 0 stderr lines`).
 
@@ -61,12 +62,14 @@
 
 **Fixture helper:** `makeRoot(files)` creates a temp root with both `src/styles/` and `src/pug/` present (a missing dir is the exit-2 case, covered by (k)) and writes the given relative files; every test removes the root in `t.after`.
 
+**Delegable:** yes
+
 **Acceptance (one test each):**
 - [ ] (a) flags `#fff`, `#f60`, `#331800` and `#11223344` in declaration values.
-- [ ] (b) flags `rgb(`, `rgba(`, `hsl(` and `hsla(`.
+- [ ] (b) flags `rgb(`, `rgba(`, `hsl(`, `hsla(` and `RGB(`.
 - [ ] (c) ignores literals in `/* block */` and `// line` comments.
 - [ ] (d) ignores hex-shaped id selectors (`#abc {`, `#fade {`).
-- [ ] (e) ignores Pug `main#main` and `a(href="#main")`.
+- [ ] (e) ignores Pug `main#fade` and `a(href="#fade")`.
 - [ ] (f) flags Pug `div(style="color:#f60")`.
 - [ ] (g) flags both declarations in `.a { color: #111; background: #222; }`.
 - [ ] (h) excludes the generated files: `EXCLUDED_FILES.has('src/pug/_generated.pug')`, and a fixture whose only hex lives in `src/styles/_spec-generated.scss` reports no violation.
@@ -84,6 +87,8 @@
 **Interfaces:**
 - Produces: npm script `check:literals`; `verify` includes it.
 
+**Delegable:** yes
+
 **Acceptance:**
 - [ ] `scripts` gains `"check:literals": "node scripts/check-color-literals.mjs"` (`pre-state: 0 matches for check:literals at 551fb75 on 2026-12-19`).
 - [ ] `verify` reads `... && npm run check:parity && npm run check:literals && npm run lint && ...` (`pre-state: 0 matches for 'check:parity && npm run check:literals'`).
@@ -98,6 +103,8 @@
 
 **Interfaces:**
 - Produces: none.
+
+**Delegable:** yes
 
 **Acceptance:**
 - [ ] The Commands list carries exactly one new bullet: ``- `npm run check:literals` — fails when authored CSS or Pug contains a raw color literal instead of a token reference`` (`pre-state: 0 check:literals matches in v6/README.md at 551fb75 on 2026-12-19`).
