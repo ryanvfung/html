@@ -6,3 +6,4 @@
 - File pyrocarbon-v6-design.md into docs/designs/ — filed at docs/designs/20261101-pyrocarbon-v6-design.md
 - Harden propose-guard: whole-word exec-verb matching + normalized read-only allow-list (docs/plans/20261218-html-app-fix-c2.md) - implemented and shipped 2026-12-19
 - Broaden pre-commit credential guard (docs/plans/20261218-html-app-fix-c3.md) - implemented and shipped 2026-12-19
+- Repair archive/README.md v1-v3 links (docs/plans/20261218-html-app-fix-c5.md) - implemented and shipped 2026-12-19

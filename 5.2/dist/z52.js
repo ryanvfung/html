@@ -15,7 +15,7 @@
       }
       stickyScheduled = true;
       window.requestAnimationFrame( function () {
-        if ( $('body').scrollTop() > mainTop - headerHeight - 8 ) {
+        if ( $(window).scrollTop() > mainTop - headerHeight - 8 ) {
           $('.c-sidebar .navbar').addClass('sticky');
         } else {
           $('.c-sidebar .navbar').removeClass('sticky');
@@ -33,7 +33,7 @@
       progressScheduled = true;
       window.requestAnimationFrame( function () {
         $("#scroll-progress-bar").css("right",
-          100 * (1 - $("body").scrollTop() / ($("body").height() - window.innerHeight)) + "%"
+          100 * (1 - $(window).scrollTop() / ($("body").height() - window.innerHeight)) + "%"
         );
         progressScheduled = false;
       });
