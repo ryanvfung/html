@@ -19,9 +19,10 @@
     "check:tailwind": "node scripts/check-tailwind.mjs",
     "check:tokens": "node scripts/check-token-refs.mjs",
     "check:imports": "node scripts/check-import-case.mjs",
+    "check:parity": "node scripts/check-token-parity.mjs",
     "test:unit": "node --test test/unit/*.test.mjs",
     "test": "npm run test:unit && playwright test",
-    "verify": "npm run build && npm run check:dist && npm run check:tailwind && npm run check:tokens && npm run check:imports && npm run lint && npm test"
+    "verify": "npm run build && npm run check:dist && npm run check:tailwind && npm run check:tokens && npm run check:imports && npm run check:parity && npm run lint && npm test"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",
