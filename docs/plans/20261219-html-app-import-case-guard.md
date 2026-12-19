@@ -70,6 +70,8 @@
 
 **Acceptance:**
 - [ ] `node --test test/unit/check-import-case.test.mjs` → `fail 0`, `pass >= 9`; the tests cover (a) SCSS `@use`/`@forward`/`@import` parsed, bare `tailwindcss` and `url()` ignored; (b) JS static, side-effect, dynamic and `export ... from` parsed, `node:` and bare packages ignored; (c) Pug `include`/`extends` parsed; (d) `candidatePaths` for `@use '../tokens/tokens'` from `src/styles/index.scss` resolves first to `_tokens.scss` inside `tokens/`; (e) `candidatePaths` for `./spec-generated` resolves to `_spec-generated.scss`; (f) `verifyPathCase` returns `ok` on an injected exact-case tree; (g) a `Components` vs `components` segment returns `mismatch` with `wanted`/`actual` set; (h) a missing segment returns `missing`; (i) the CLI on the real tree matches `/no case mismatches/`; (j) the CLI pointed at a temp fixture tree containing `@use './Components/button'` exits 1 and prints the mismatch (pre-state: file absent, exit 1 at 63256f2 on 2026-12-19).
+- [ ] `node scripts/check-import-case.mjs does-not-exist` exits 2 and prints a line starting `check-import-case: ` (pre-state: script absent, exit 1 at 63256f2 on 2026-12-19).
+- [ ] `candidatePaths` resolves an extensionless JS specifier to `<name>.js` before `<name>/index.js`, and a Pug `include partial` to `partial.pug` (pre-state: file absent at 63256f2 on 2026-12-19).
 - [ ] No regression in the existing suites: `node --test test/unit/*.test.mjs` → `fail 0` and `pass >= 22` (pre-state: pass 13 / fail 0 at 63256f2 on 2026-12-19).
 
 **Verification:** `node --test test/unit/*.test.mjs` → Expected: `fail 0`, `pass >= 22`.
@@ -86,7 +88,7 @@
 
 **Acceptance:**
 - [ ] `npm run check:imports` exits 0 (pre-state: `npm error Missing script: "check:imports"` at 63256f2 on 2026-12-19).
-- [ ] `node -e "const s=require('./package.json').scripts; console.log(s['check:imports'], s.verify.includes('npm run check:imports'), s['test:unit'])"` prints `node scripts/check-import-case.mjs true node --test test/unit/*.test.mjs` (pre-state: `undefined false node --test test/unit/gen-spec.test.mjs` at 63256f2 on 2026-12-19).
+- [ ] `node -e "const s=require('./package.json').scripts; console.log(s['check:imports'], s.verify.includes('npm run check:tokens && npm run check:imports'), s['test:unit'])"` prints `node scripts/check-import-case.mjs true node --test test/unit/*.test.mjs` (pre-state: `undefined false node --test test/unit/gen-spec.test.mjs` at 63256f2 on 2026-12-19).
 - [ ] `npm run test:unit` → `fail 0` and `pass >= 22` (pre-state: pass 4 / fail 0 at 63256f2 on 2026-12-19).
 
 **Verification:** `npm run check:imports` → Expected: exit 0.
