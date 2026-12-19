@@ -69,23 +69,23 @@ v4 (September 2011 - April 2014)
 v3 (April 2011 - September 2011)
 --------------------------------
 
-### [3.4 provisional](archive/3.3/z34ps.html)
+### [3.4 provisional](3.3/z34ps.html)
 
 * Initial development on a successor to v3.3, evolved into v4.0
 
-### [3.3](archive/3.3/z33.html) (July 2011)
+### [3.3](3.3/z33.html) (July 2011)
 
 * Developed from v3.2
   * introduction of folder/file tabs and sections
   * navigation bar colour tweaking
   * more emphasis on grey colour levels
 
-### [3.2](archive/3.2/ze32.html) (June 2011)
+### [3.2](3.2/ze32.html) (June 2011)
 
 * Developed from v3.1
   * introduction of link menus and percentage widths
 
-### [3.1 pyro](archive/3.1/z31-pyro.html) (May 2011)
+### [3.1 pyro](3.1/z31-pyro.html) (May 2011)
 
 * Shape aesthetics and ergonomics revamp from v3.0 - introduction of CSS3 rounded borders (en masse)
 * Proper introduction of more CSS-coded classes and tags
@@ -98,7 +98,7 @@ v3 (April 2011 - September 2011)
       * side joined
       * side separated
 
-### [3.0](archive/3.0/z30.html) (around April 2011)
+### [3.0](3.0/z30.html) (around April 2011)
 
 * Colour aesthetics revamp from v2.x - introduction of PyroCarbon theme (red-orange-yellow-white-grey-black)
 * Black background
@@ -110,12 +110,12 @@ v3 (April 2011 - September 2011)
 v2 (January 2011)
 -----------------
 
-### [2.1 standalone](archive/2.1/z21.html)
+### [2.1 standalone](2.1/z21.html)
 
 * Grey background
 * Light orange foreground
 
-### [2.0](archive/2.0/z20.html) (January 2011)
+### [2.0](2.0/z20.html) (January 2011)
 
 * Complete revamp from v1.0 - orange to yellow colour theme with grey
 * Grey background
@@ -125,9 +125,9 @@ v2 (January 2011)
 v1 (2010)
 ---------
 
-### [1.0 simple](archive/1.0/z10-simple.html)
+### [1.0 simple](1.0/z10-simple.html)
 
-### [1.0](archive/1.0/z10.html)
+### [1.0](1.0/z10.html)
 
 * First Template - complete orange/white theme - Myriad Pro font
 * Orange background
