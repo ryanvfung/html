@@ -15,8 +15,11 @@ Workspace shell:
 Git workflow:
 - `docs/agentic-instructions/agentic-git-workflow.md` — default cautious git workflow (worktree isolation, hold-for-merge, branch naming) + prompt-sensitive overrides
 - `docs/agentic-instructions/agents-baseline-commit-conventions.md` — commit messages, commit-on-milestone
+- `docs/agentic-instructions/agents-branch-naming.md` — branch naming: `<type>/YYYYMMDD-<slug>`, slug matches the plan.
+- `docs/agentic-instructions/agents-commit-conventions.md` — commit msg format, commit-on-milestone, archive link, close sequence.
 
 Structure & conventions:
+- `docs/agentic-instructions/agents-file-layout.md` — repo layout reference tree: `.root/` shadow sync, excluded files.
 - `docs/agentic-instructions/agents-baseline-docs-lifecycle.md` — docs layout, plans, todo, archive, closeout
 - `docs/agentic-instructions/agents-baseline-quality-bar.md` — lint obedience, scope discipline, mistake posture
 - `docs/agentic-instructions/agents-baseline-propose-guard.md` — PROPOSE-vs-IMPACT mutation gate + propose-guard hook deploy
