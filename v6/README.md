@@ -12,14 +12,15 @@ PyroCarbon is a private, framework-free HTML/CSS/JS design system. One token sou
 - `npm run build` — token sections, Vite build, then page render
 - `npm run preview` — serve the built pages from `dist/`
 - `npm run lint` — typecheck + stylelint + html-validate + pug-lint
-- `npm run test:unit` — generator unit tests (`node --test`)
+- `npm run test:unit` — unit tests (`node --test`)
 - `npm run check:dist` — fails when committed `dist/` or generated files are stale
 - `npm run check:tailwind` — probes the `@theme` track against `@tailwindcss/cli`
 - `npm run check:tokens` — fails when a `var(--token)` reference is not defined in the token source
+- `npm run check:imports` — fails when a relative import's path case does not match the file on disk
 - `npm run verify` — build + artifact checks + lint + unit + Playwright
 
 ## Windows notes
-PowerShell-first. LF endings are enforced by `.gitattributes`. Imports must match file case exactly (no configured lint enforces this; Windows is case-insensitive, Linux is not). `npm run dev` does not run `prebuild`, so run `node scripts/gen-spec.mjs` manually if `_generated.pug` goes stale.
+PowerShell-first. LF endings are enforced by `.gitattributes`. Imports must match file case exactly (the import-case guard enforces this; Windows is case-insensitive, Linux is not). `npm run dev` does not run `prebuild`, so run `node scripts/gen-spec.mjs` manually if `_generated.pug` goes stale.
 
 ## Standalone use
 Copy `dist/`, link `pyrocarbon.css`, include `pyrocarbon.js`, and set `data-theme` and `data-density` on `<html>`. No build step and no framework are required.
