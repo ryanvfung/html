@@ -16,11 +16,5 @@
     ],
     "bugs": {
         "url": "https://github.com/ryanvfung/html/issues"
-    },
-    "devDependencies": {
-        "jade": "^1.11.0"
-    },
-    "scripts": {
-        "jade": "jade z51-jade.jade"
     }
 }

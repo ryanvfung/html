@@ -22,5 +22,5 @@ Version 5.1 Contents
 * **z51.js** - JavaScript File (Core)
 * *z51-forms.css* - CSS File for HTML form tags (Optional)
 * *z51-html-ext.css* - CSS File for more HTML tags (Optional)
-* *menu.svg* - SVG image for menu 'hamburger' icon - embedded in **z51.css**
-* *menu.min.svg* - Minimised version of *menu.svg*
+
+The 'hamburger' icon exists only as the base64 data URI embedded in **z51.css**; the former SVG copies were removed because the page never loaded them.
