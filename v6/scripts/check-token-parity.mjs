@@ -55,6 +55,10 @@ export const parseTokenBlocks = (source) => {
       const entry = stack.pop();
       if (!entry) throw new Error('unbalanced "}" in token source');
       if (entry.kind === 'block' && entry.insideLayer) {
+        // A final declaration may omit its trailing `;` (valid CSS): keep it.
+        const statement = buffer.trim();
+        const match = statement ? DECLARATION.exec(statement) : null;
+        if (match) entry.declarations.push({ name: match[1], value: match[2].trim() });
         blocks.push({ selector: entry.selector, declarations: entry.declarations });
       }
       buffer = '';

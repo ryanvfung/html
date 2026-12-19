@@ -66,6 +66,14 @@ test('parseTokenBlocks splits one-line declarations and keeps rgba values whole'
   ]);
 });
 
+test('parseTokenBlocks keeps a final declaration without a trailing semicolon', () => {
+  const [block] = parseTokenBlocks(tokenSource(':root { --x: 1; --y: 2 }'));
+  assert.deepEqual(block.declarations, [
+    { name: '--x', value: '1' },
+    { name: '--y', value: '2' },
+  ]);
+});
+
 // (c) permissive charset: unusual names are captured, never skipped.
 test('parseTokenBlocks captures a name outside the generator charset', () => {
   const [block] = parseTokenBlocks(tokenSource(':root { --My_token: 1px; }'));
