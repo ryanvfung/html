@@ -38,19 +38,23 @@ As HTML Template 5.2 is based on [Bootstrap 4](http://getbootstrap.com/), all CS
 
 ```
 5.2/
-├── _z52-colours.scss
-├── z52.jade
-├── z52.js
-├── z52.scss
-├── dist/
+├── package.json
+├── src/
+│   ├── _z52-colours.scss
+│   ├── z52.jade
+│   ├── z52.js
+│   └── z52.scss
+├── tests/
+│   ├── check-dist.js
+│   └── html5-lint.js
+└── dist/            (generated)
     ├── z52.css
-    ├── z52.css.map
     ├── z52.html
     ├── z52.js
-    ├── z52.min.css
-    ├── z52.min.html
-    └── z52.min.js
+    └── z52.min.css
 ```
+
+The tracked `dist/` set is generated from `src/`; run `npm run make` to rebuild it. Third-party pins: Bootstrap 4.0.0-alpha.4 (CDN) and jQuery 3.0.0 (CDN, deferred).
 
 
 

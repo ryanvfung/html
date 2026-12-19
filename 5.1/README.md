@@ -22,5 +22,9 @@ Version 5.1 Contents
 * **z51.js** - JavaScript File (Core)
 * *z51-forms.css* - CSS File for HTML form tags (Optional)
 * *z51-html-ext.css* - CSS File for more HTML tags (Optional)
+* **z51-standalone.html** - Single file variant with all CSS and JavaScript inlined
+* **package.json** - Manifest for the 5.1 assets
 
 The 'hamburger' icon exists only as the base64 data URI embedded in **z51.css**; the former SVG copies were removed because the page never loaded them.
+
+Pinned third-party scripts: jQuery 1.11.2 and jquery-scrollTo 1.4.14, both loaded over HTTPS from CDNs. The jQuery upgrade is deferred until a browser regression pass exists.

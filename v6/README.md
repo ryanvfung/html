@@ -27,7 +27,7 @@ Copy `dist/`, link `pyrocarbon.css`, include `pyrocarbon.js`, and set `data-them
 Import `src/tokens/_tailwind-theme.css` together with the compiled token CSS (`dist/pyrocarbon.css`, or a tokens-only CSS emitted alongside). The theme track maps utilities to the token custom properties but does not define them; without the token CSS, `--color-*`/`--spacing-*` resolve to nothing and unmapped `--text-*`/`--font-*`/`--radius-*` names fall back to Tailwind defaults. Then use utilities such as `bg-surface-canvas`, `text-text-primary`, and `p-4`. Theme and density switch through the same HTML attributes; no `dark:` or `compact:` variants. `npm run check:tailwind` compiles a probe through `@tailwindcss/cli` and asserts the mappings still resolve.
 
 ## Versioning
-One folder per major (`/v6/`); minor iterations overwrite within the folder; previous majors are never touched (`/5.2/` retained).
+One folder per major (`/v6/`); minor iterations overwrite within the folder; previous majors are never touched (`5.2/` retained).
 
 ## License
 MIT.

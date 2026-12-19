@@ -12,6 +12,14 @@ Available for use under the MIT license.
 
 **Created**: 2010
 
-**Last Modified**: October 2015
+**Last Modified**: December 2026
 
-**Latest Version**: [5.2](/5.2)
+Versions
+--------
+
+| Version | Location | Status |
+|---|---|---|
+| v6 | [`v6/`](v6) | current |
+| 5.2 | [`5.2/`](5.2) | stable |
+| 5.1 | [`5.1/`](5.1) | legacy |
+| 5.3 | unreleased stub (no folder) | unreleased |

@@ -1,7 +1,7 @@
 # PyroCarbon v6 — Design Plan
 
 **Status:** Design plan, ready for implementation-plan decomposition
-**Supersedes:** v5.2 (`/v5.2/`, untouched, retained as legacy reference)
+**Supersedes:** v5.2 (`5.2/`, untouched, retained as legacy reference)
 **Owner:** Ryan Fung (private, personal use)
 **Agent workflow:** design → (review) → plan → (review) → implement → (verify) → ship
 **This document's fate:** archived after v6.0 ships; its decisions become the seed of DESIGN.md.
@@ -148,7 +148,7 @@ Consumers copy `dist/` and edit HTML. No build step for them. No framework.
 - **Windows notes:** PowerShell default, `cross-env` where env vars needed, LF line endings via `.gitattributes`, case-sensitive imports (enforced by lint).
 - **Consumption — standalone:** copy `dist/`, include `<link>` and `<script>`, set `data-theme` and `data-density` on `<html>`.
 - **Consumption — Tailwind v4:** import `@theme` block, use utilities derived from tokens, density/theme switch via HTML attributes.
-- **Versioning policy:** each major gets a `/vN/` folder. Minor iterations overwrite within the folder until the next major. Previous majors never touched. Legacy `/v5.2/` retained.
+- **Versioning policy:** each major gets a `/vN/` folder. Minor iterations overwrite within the folder until the next major. Previous majors never touched. Legacy `5.2/` retained.
 - **Workflow note:** design → review → plan → review → implement → verify → ship, all skill-driven. README links to DESIGN.md as the persistent contract.
 - **License:** MIT (preserved from v5.2).
 
@@ -165,7 +165,7 @@ These are not deliverables of this design plan. This design plan is the input th
 ## 7. Source file inventory
 
 ```
-/v5.2/                          (untouched, legacy)
+5.2/                          (untouched, legacy)
 /v6/
   DESIGN.md                     (persistent, high-level)
   README.md                     (human onboarding)
@@ -306,7 +306,7 @@ These are the failure modes to guard against. The agent must not ship them, and 
 11. Playwright property assertions pass.
 12. Agent self-review output included in ship artifact.
 13. No hardcoded hex in demo assets (SVG, Pug inline).
-14. Legacy `/v5.2/` untouched.
+14. Legacy `5.2/` untouched.
 
 ---
 
