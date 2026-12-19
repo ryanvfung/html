@@ -8,7 +8,7 @@
 
 # --- (1) credential guard: refuse to commit secret files -------------------
 # Allowlist: documented trackable practice (.env.example/.sample/.template).
-BLOCKED=$(git diff --cached --name-only | grep -vE '\.env\.(example|sample|template)$' | grep -E '(^|/)(cookie_[^/]*\.txt|\.env(\.[^/]+)?|[A-Za-z0-9_.-]*token\.json)$')
+BLOCKED=$(git diff --cached --name-only | grep -vE '\.env\.(example|sample|template)$' | grep -E '(^|/)(cookies?\.txt|cookie_[^/]*\.txt|\.env(\.[^/]+)?|\.envrc|credentials\.json|secrets\.json|[A-Za-z0-9_.-]*token\.json|id_(rsa|ed25519))$')
 if [ -n "$BLOCKED" ]; then
     echo "[pre-commit] BLOCKED: credential files staged:" >&2
     printf '%s\n' "$BLOCKED" >&2
