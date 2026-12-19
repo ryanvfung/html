@@ -46,9 +46,9 @@
 **Delegable:** yes
 
 **Acceptance:**
-- [ ] CLI on the real tree exits 0 and prints the summary shape (`pre-state: 12 files scanned (9 styles + 3 pug), 0 literals at 551fb75 on 2026-12-19`): `node v6/scripts/check-color-literals.mjs` → `/^check-color-literals: 12 files scanned; no raw color literals$/`.
-- [ ] A fixture root with `src/styles/bad.scss` containing `color: #fff;` and an empty `src/pug/` (so the walk completes) exits 1 and prints `src/styles/bad.scss: #fff` (`pre-state: no CLI exists; 0 violation lines`).
-- [ ] A root without the scanned dirs exits 2 with `check-color-literals: ` on stderr (`pre-state: no CLI exists; 0 stderr lines`).
+- [x] CLI on the real tree exits 0 and prints the summary shape (`pre-state: 12 files scanned (9 styles + 3 pug), 0 literals at 551fb75 on 2026-12-19`): `node v6/scripts/check-color-literals.mjs` → `/^check-color-literals: 12 files scanned; no raw color literals$/`.
+- [x] A fixture root with `src/styles/bad.scss` containing `color: #fff;` and an empty `src/pug/` (so the walk completes) exits 1 and prints `src/styles/bad.scss: #fff` (`pre-state: no CLI exists; 0 violation lines`).
+- [x] A root without the scanned dirs exits 2 with `check-color-literals: ` on stderr (`pre-state: no CLI exists; 0 stderr lines`).
 
 **Verification:** `node v6/scripts/check-color-literals.mjs` → Expected: exit 0 and the summary line; `node v6/scripts/check-color-literals.mjs <temp-fixture>` → Expected: exit 1 with exactly `src/styles/bad.scss: #fff`.
 
@@ -66,18 +66,18 @@
 **Delegable:** yes
 
 **Acceptance (one test each):**
-- [ ] (a) flags `#fff`, `#f60`, `#331800` and `#11223344` in declaration values.
-- [ ] (b) flags `rgb(`, `rgba(`, `hsl(`, `hsla(` and `RGB(`.
-- [ ] (c) ignores literals in `/* block */` and `// line` comments.
-- [ ] (d) ignores hex-shaped id selectors (`#abc {`, `#fade {`).
-- [ ] (e) ignores Pug `main#fade`, `a(href="#fade")` and `div(data-color="#fff")`.
-- [ ] (f) flags Pug `div(style="color:#f60")` and `path(fill="#fff")`.
-- [ ] (g) flags both declarations in `.a { color: #111; background: #222; }`.
-- [ ] (h) excludes the generated files: `EXCLUDED_FILES.has('src/pug/_generated.pug')`, and a fixture whose only hex lives in `src/styles/_spec-generated.scss` reports no violation.
-- [ ] (i) CLI on the real tree exits 0 with the summary and empty stderr.
-- [ ] (j) CLI on a temp fixture exits 1 with exactly `src/styles/bad.scss: #fff`.
-- [ ] (k) CLI on an empty root exits 2 with `^check-color-literals: ` on stderr and empty stdout.
-- [ ] (l) flags every literal in a multi-line declaration value: `background: linear-gradient(\n  to right,\n  #fff,\n  #000\n);` yields `#fff` and `#000`.
+- [x] (a) flags `#fff`, `#f60`, `#331800` and `#11223344` in declaration values.
+- [x] (b) flags `rgb(`, `rgba(`, `hsl(`, `hsla(` and `RGB(`.
+- [x] (c) ignores literals in `/* block */` and `// line` comments.
+- [x] (d) ignores hex-shaped id selectors (`#abc {`, `#fade {`).
+- [x] (e) ignores Pug `main#fade`, `a(href="#fade")` and `div(data-color="#fff")`.
+- [x] (f) flags Pug `div(style="color:#f60")` and `path(fill="#fff")`.
+- [x] (g) flags both declarations in `.a { color: #111; background: #222; }`.
+- [x] (h) excludes the generated files: `EXCLUDED_FILES.has('src/pug/_generated.pug')`, and a fixture whose only hex lives in `src/styles/_spec-generated.scss` reports no violation.
+- [x] (i) CLI on the real tree exits 0 with the summary and empty stderr.
+- [x] (j) CLI on a temp fixture exits 1 with exactly `src/styles/bad.scss: #fff`.
+- [x] (k) CLI on an empty root exits 2 with `^check-color-literals: ` on stderr and empty stdout.
+- [x] (l) flags every literal in a multi-line declaration value: `background: linear-gradient(\n  to right,\n  #fff,\n  #000\n);` yields `#fff` and `#000`.
 
 **Verification:** `node --test v6/test/unit/check-color-literals.test.mjs` → Expected: `# fail 0` and `# pass ≥ 12` (`pre-state: test file absent, 0 tests at 551fb75 on 2026-12-19`).
 
@@ -92,9 +92,9 @@
 **Delegable:** yes
 
 **Acceptance:**
-- [ ] `scripts` gains `"check:literals": "node scripts/check-color-literals.mjs"` (`pre-state: 0 matches for check:literals at 551fb75 on 2026-12-19`).
-- [ ] `verify` reads `... && npm run check:parity && npm run check:literals && npm run lint && ...` (`pre-state: 0 matches for 'check:parity && npm run check:literals'`).
-- [ ] `npm run check:literals` exits 0 with the summary line.
+- [x] `scripts` gains `"check:literals": "node scripts/check-color-literals.mjs"` (`pre-state: 0 matches for check:literals at 551fb75 on 2026-12-19`).
+- [x] `verify` reads `... && npm run check:parity && npm run check:literals && npm run lint && ...` (`pre-state: 0 matches for 'check:parity && npm run check:literals'`).
+- [x] `npm run check:literals` exits 0 with the summary line.
 
 **Verification:** `npm run check:literals` → Expected: summary line, exit 0; `Select-String -Path v6/package.json -Pattern 'check:literals'` → Expected: 2 matches (script + verify).
 
@@ -109,6 +109,6 @@
 **Delegable:** yes
 
 **Acceptance:**
-- [ ] The Commands list carries exactly one new bullet: ``- `npm run check:literals` — fails when authored CSS or Pug contains a raw color literal instead of a token reference`` (`pre-state: 0 check:literals matches in v6/README.md at 551fb75 on 2026-12-19`).
+- [x] The Commands list carries exactly one new bullet: ``- `npm run check:literals` — fails when authored CSS or Pug contains a raw color literal instead of a token reference`` (`pre-state: 0 check:literals matches in v6/README.md at 551fb75 on 2026-12-19`).
 
 **Verification:** `Select-String -Path v6/README.md -Pattern 'check:literals'` → Expected: 1 match.

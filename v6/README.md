@@ -18,6 +18,7 @@ PyroCarbon is a private, framework-free HTML/CSS/JS design system. One token sou
 - `npm run check:tokens` — fails when a `var(--token)` reference is not defined in the token source
 - `npm run check:imports` — fails when a relative import's path case does not match the file on disk
 - `npm run check:parity` — fails when a theme or density value is missing a token, a primitive is redefined in a themed block, or a variant is declared twice
+- `npm run check:literals` — fails when authored CSS or Pug contains a raw color literal instead of a token reference
 - `npm run verify` — build + artifact checks + lint + unit + Playwright
 
 ## Windows notes
