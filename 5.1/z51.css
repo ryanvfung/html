@@ -4,11 +4,11 @@
  *  - form, fieldset, legend
  *  - input, buton, select, textarea
  */
-* { transition: ease .3s all; }
 *::selection {
   background: rgba(255,102,0,.6);
   color: #fff;
 }
+a, button, input, select, textarea { transition: background-color .3s ease, border-color .3s ease, color .3s ease; }
 
 body {
   margin: 0;

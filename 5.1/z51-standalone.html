@@ -5,14 +5,14 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <link rel="stylesheet" type="text/css" href="http://fonts.googleapis.com/css?family=Maven+Pro:400,700">
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Maven+Pro:400,700">
     <style>
 /* Ryan Fung's HTML Template v5.1 CSS (Core)
  * Contents:
  *  - form, fieldset, legend
  *  - input, buton, select, textarea
  */
-* { transition: ease .3s all; }
+a, button, input, select, textarea { transition: background-color .3s ease, border-color .3s ease, color .3s ease; }
 *::selection {
   background: rgba(255,102,0,.6);
   color: #fff;
@@ -465,59 +465,68 @@ hr {
 	margin: 0.5em;
 }
     </style>
-    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
-    <script type="text/javascript" src="http://cdnjs.cloudflare.com/ajax/libs/jquery-scrollTo/1.4.14/jquery.scrollTo.min.js"></script>
-    <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery-scrollTo/1.4.14/jquery.scrollTo.min.js"></script>
     <script type="text/javascript">
 /* Ryan Fung's HTML Template v5.1 JavaScript */
-window.onload = function () {
-    $("#navbar-title").text( $("#subtitle").text() );
-    var a = $("nav#nav a");
-    for ( i = 0; i < a.length; i++ ) {
-        if( a[i].text == $("#subtitle").text() ) {
-            $(a[i]).addClass("nav-this");
-            $(a[i]).parent().addClass("intra");
+(function () {
+    $(function() {
+        $("#navbar-title").text( $("#subtitle").text() );
+        var a = $("nav#nav a");
+        for (var i = 0; i < a.length; i++ ) {
+            if( a[i].text == $("#subtitle").text() ) {
+                $(a[i]).addClass("nav-this");
+                $(a[i]).parent().addClass("intra");
+            }
         }
-    }
-    document.title = $("#subtitle").text() + " \xb7 " + $("#title").text();
-    if( window.location.hash !== "" ) {
-        window.setTimeout(
-            function () {
-                if ( $("#navbar").height() == 0 ) {
-                    $.scrollTo($(window.location.hash).offset().top - $("header").height() - 1*$("header").css("paddingTop").split("px")[0] + "px", 500);
-                } else {
-                    $.scrollTo($(window.location.hash).offset().top - $("#navbar").height() + "px", 500);
-                }
-            },
-            1000
-        );
-    }
-    $("#navbar-button").click( function () {
-        $("body").toggleClass("nav-active");
-    });
-    $("nav#nav > ul > li a").click( function () {
-        $("body").toggleClass("nav-active");
-    });
-    $("nav#nav .intra a").click( function () {
-        if ( $("#navbar").height() == 0 ) {
-            $.scrollTo($("#"+this.href.split("#")[1]).offset().top - $("header").height() - 1*$("header").css("paddingTop").split("px")[0] + "px", 500);
-        } else {
-            $.scrollTo($("#"+this.href.split("#")[1]).offset().top - $("#navbar").height() + "px", 500);
+        document.title = $("#subtitle").text() + " \xb7 " + $("#title").text();
+        if( window.location.hash !== "" ) {
+            window.setTimeout(
+                function () {
+                    if ( $("#navbar").height() == 0 ) {
+                        $.scrollTo($(window.location.hash).offset().top - $("header").height() - 1*$("header").css("paddingTop").split("px")[0] + "px", 500);
+                    } else {
+                        $.scrollTo($(window.location.hash).offset().top - $("#navbar").height() + "px", 500);
+                    }
+                },
+                1000
+            );
         }
-    });
-    $("#main-wrapper").click ( function () {
-        if( $("body").hasClass("nav-active") ) {
+        $("#navbar-button").click( function () {
             $("body").toggleClass("nav-active");
-        }
+        });
+        $("nav#nav > ul > li a").click( function () {
+            $("body").toggleClass("nav-active");
+        });
+        $("nav#nav .intra a").click( function () {
+            if ( $("#navbar").height() == 0 ) {
+                $.scrollTo($("#"+this.href.split("#")[1]).offset().top - $("header").height() - 1*$("header").css("paddingTop").split("px")[0] + "px", 500);
+            } else {
+                $.scrollTo($("#"+this.href.split("#")[1]).offset().top - $("#navbar").height() + "px", 500);
+            }
+        });
+        $("#main-wrapper").click ( function () {
+            if( $("body").hasClass("nav-active") ) {
+                $("body").toggleClass("nav-active");
+            }
+        });
     });
-}
-$(window).scroll( function () {
-    if( $("body").scrollTop() > $("#header-wrapper").css("paddingTop").split("px")[0] ) {
-        $("body").addClass("obscured");
-    } else {
-        $("body").removeClass("obscured");
-    }
-});
+    var scrollScheduled = false;
+    $(window).scroll( function () {
+        if ( scrollScheduled ) {
+            return;
+        }
+        scrollScheduled = true;
+        window.requestAnimationFrame( function () {
+            if ( $(window).scrollTop() > $("#header-wrapper").css("paddingTop").split("px")[0] ) {
+                $("body").addClass("obscured");
+            } else {
+                $("body").removeClass("obscured");
+            }
+            scrollScheduled = false;
+        });
+    });
+})();
     </script>
     <meta name="author" content="Ryan Fung" />
 </head><body>
