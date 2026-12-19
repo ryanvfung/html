@@ -15,6 +15,7 @@ PyroCarbon is a private, framework-free HTML/CSS/JS design system. One token sou
 - `npm run test:unit` — generator unit tests (`node --test`)
 - `npm run check:dist` — fails when committed `dist/` or generated files are stale
 - `npm run check:tailwind` — probes the `@theme` track against `@tailwindcss/cli`
+- `npm run check:tokens` — fails when a `var(--token)` reference is not defined in the token source
 - `npm run verify` — build + artifact checks + lint + unit + Playwright
 
 ## Windows notes
