@@ -8,7 +8,7 @@
 
 **Assumptions:**
 - Authored scope is `src/styles/**/*.{scss,css}` and `src/pug/**/*.pug`, excluding the two generated files (`src/styles/_spec-generated.scss`, `src/pug/_generated.pug`) that must display raw token values; `src/tokens/_tokens.scss` is the value truth and stays out of scope.
-- A literal is reported only inside a declaration segment: text after the first `:` of a segment ending at `;`, `}`, or a newline (a segment ending at `{` is a selector). This keeps Pug ids (`main#main`), href fragments (`href="#main"`) and hex-shaped id selectors (`#fade {`) out; a hex-shaped fragment inside `url()` or a Pug attribute value is a known false positive, documented in the script header.
+- A literal is reported only inside a declaration segment: text after the first `:` of a segment ending at `;` or `}` (or at a newline in `.pug`; a segment ending at `{` is a selector). This keeps Pug ids (`main#fade`), href fragments (`href="#fade"`) and hex-shaped id selectors (`#fade {`) out; a hex-shaped fragment inside `url()` is a known false positive, documented in the script header, and quoted Pug attribute values are scanned except the reference attributes of rule 9.
 - `stripComments` from `gen-spec.mjs` is reused for comment removal (Pug `//-` lines strip to empty as a side effect).
 - No `node_modules` is required: the guard and its tests use Node built-ins only, so acceptance runs with `node` / `npm run` directly.
 
@@ -30,17 +30,18 @@
 
 **Interfaces:**
 - Consumes: `stripComments(source: string): string` from `./gen-spec.mjs`; `node:fs`, `node:path`, `node:url`.
-- Produces: `EXCLUDED_FILES: Set<string>` = {`src/styles/_spec-generated.scss`, `src/pug/_generated.pug`}; `collectColorLiterals(source: string): Array<{ literal: string, index: number }>`; CLI `node scripts/check-color-literals.mjs [root]` (root defaults to `import.meta.dirname/..`) with exits 0/1/2.
+- Produces: `EXCLUDED_FILES: Set<string>` = {`src/styles/_spec-generated.scss`, `src/pug/_generated.pug`}; `collectColorLiterals(source: string, kind: 'css' | 'pug'): Array<{ literal: string, index: number }>` (`kind` selects rules 2–3 for `css` vs line-based + rule 9 for `pug`; `index` is the offset in the stripped source and the dedupe key); CLI `node scripts/check-color-literals.mjs [root]` (root defaults to `import.meta.dirname/..`) with exits 0/1/2.
 
 **Rule (no placeholders):**
 1. Walk `src/styles` and `src/pug` under the root, sorted, keeping `.scss`, `.css`, `.pug`; skip `EXCLUDED_FILES`.
-2. `stripped = stripComments(source)`; split into segments at `{`, `}`, `;` and `\n`, remembering each segment's terminator.
-3. A segment is a declaration when its terminator is not `{` and it contains `:`; scan only the text after its first `:`.
+2. `stripped = stripComments(source)`; split into segments at `{`, `}` and `;` (for `.pug`, also at `\n`, after rule 9 blanks the attribute values), remembering each segment's terminator.
+3. A segment is a declaration when its terminator is not `{`, it contains `:`, and the text after its first `:` has a non-whitespace character; scan only the text after that first `:`.
 4. Color pattern (fresh regex per call, or `lastIndex = 0`): `/#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![0-9a-zA-Z_-])|\b(?:rgba?|hsla?)\(/gi`.
 5. Print one `<relative posix path>: <literal>` line per match (file order, then source order); any violation sets exit 1.
 6. Clean: `check-color-literals: <N> files scanned; no raw color literals`.
 7. Any thrown error (unreadable root, missing scanned dir): `check-color-literals: <message>` on stderr, exit 2.
 8. Run the CLI only when executed directly (`if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main();`), so the unit tests can import the module without side effects.
+9. In `.pug` files, additionally scan every quoted attribute value `name="value"` / `name='value'`: skip the reference attributes `href`, `src`, `id`, `for` and any `aria-*` / `data-*` name, scan the rest with the rule-4 pattern, blank the attribute values (same length) before rules 2–3 apply, and dedupe matches by `index` so one literal is reported once.
 
 **Delegable:** yes
 
@@ -69,15 +70,16 @@
 - [ ] (b) flags `rgb(`, `rgba(`, `hsl(`, `hsla(` and `RGB(`.
 - [ ] (c) ignores literals in `/* block */` and `// line` comments.
 - [ ] (d) ignores hex-shaped id selectors (`#abc {`, `#fade {`).
-- [ ] (e) ignores Pug `main#fade` and `a(href="#fade")`.
-- [ ] (f) flags Pug `div(style="color:#f60")`.
+- [ ] (e) ignores Pug `main#fade`, `a(href="#fade")` and `div(data-color="#fff")`.
+- [ ] (f) flags Pug `div(style="color:#f60")` and `path(fill="#fff")`.
 - [ ] (g) flags both declarations in `.a { color: #111; background: #222; }`.
 - [ ] (h) excludes the generated files: `EXCLUDED_FILES.has('src/pug/_generated.pug')`, and a fixture whose only hex lives in `src/styles/_spec-generated.scss` reports no violation.
 - [ ] (i) CLI on the real tree exits 0 with the summary and empty stderr.
 - [ ] (j) CLI on a temp fixture exits 1 with exactly `src/styles/bad.scss: #fff`.
 - [ ] (k) CLI on an empty root exits 2 with `^check-color-literals: ` on stderr and empty stdout.
+- [ ] (l) flags every literal in a multi-line declaration value: `background: linear-gradient(\n  to right,\n  #fff,\n  #000\n);` yields `#fff` and `#000`.
 
-**Verification:** `node --test v6/test/unit/check-color-literals.test.mjs` → Expected: `# fail 0` and `# pass ≥ 11` (`pre-state: test file absent, 0 tests at 551fb75 on 2026-12-19`).
+**Verification:** `node --test v6/test/unit/check-color-literals.test.mjs` → Expected: `# fail 0` and `# pass ≥ 12` (`pre-state: test file absent, 0 tests at 551fb75 on 2026-12-19`).
 
 ### Task 3: Wire `check:literals` into scripts and `verify`
 
