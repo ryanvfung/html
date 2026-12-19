@@ -22,7 +22,9 @@ const KIND_BY_EXT = {
 const SASS_EXTENSIONS = ['.scss', '.sass', '.css'];
 const JS_EXTENSIONS = ['.js', '.mjs', '.ts'];
 
-const SCSS_SPECIFIER = /@(?:use|forward|import)\s+(?!url\()['"]([^'"]+)['"]/g;
+const SCSS_SPECIFIER = /@(?:use|forward)\s+(?!url\()['"]([^'"]+)['"]/g;
+const SCSS_IMPORT = /@import\s+([^;]+)/g;
+const SCSS_IMPORT_URL = /url\([^)]*\)|['"]([^'"]+)['"]/g;
 const PUG_TARGET = /^\s*(?:include|extends)\s+(\S+)/;
 
 const isRelative = (specifier) => specifier.startsWith('.');
@@ -88,6 +90,44 @@ const readString = (source, start) => {
   return null;
 };
 
+// Removes SCSS comments without touching quoted strings.
+const stripSassComments = (source) => {
+  let out = '';
+  let i = 0;
+  while (i < source.length) {
+    const char = source[i];
+    if (char === '"' || char === "'") {
+      const literal = readString(source, i);
+      if (literal) {
+        out += source.slice(i, literal.end);
+        i = literal.end;
+        continue;
+      }
+    }
+    if (char === '/' && source[i + 1] === '/') {
+      const end = source.indexOf('\n', i);
+      i = end === -1 ? source.length : end;
+      continue;
+    }
+    if (char === '/' && source[i + 1] === '*') {
+      const end = source.indexOf('*/', i + 2);
+      i = end === -1 ? source.length : end + 2;
+      continue;
+    }
+    out += char;
+    i += 1;
+  }
+  return out;
+};
+
+// An interpolated template literal has no static specifier to check.
+const readStaticString = (source, start) => {
+  const literal = readString(source, start);
+  if (!literal) return null;
+  if (source[start] === '`' && literal.value.includes('${')) return null;
+  return literal;
+};
+
 // Finds the specifier of one import/export statement starting after the
 // keyword. Strings and comments are skipped, so import-like text inside a
 // literal is never reported.
@@ -96,10 +136,10 @@ const readSpecifier = (source, start) => {
   if (source[i] === '.') return null;
   if (source[i] === '(') {
     i = skipTrivia(source, i + 1);
-    const dynamic = readString(source, i);
+    const dynamic = readStaticString(source, i);
     return dynamic ? { specifier: dynamic.value, end: dynamic.end } : null;
   }
-  const direct = readString(source, i);
+  const direct = readStaticString(source, i);
   if (direct) return { specifier: direct.value, end: direct.end };
   let depth = 0;
   while (i < source.length) {
@@ -126,7 +166,7 @@ const readSpecifier = (source, start) => {
     }
     if (char === ';' && depth <= 0) return null;
     if (depth <= 0 && source.startsWith('from', i) && isWordAt(source, i, 4)) {
-      const target = readString(source, skipTrivia(source, i + 4));
+      const target = readStaticString(source, skipTrivia(source, i + 4));
       return target ? { specifier: target.value, end: target.end } : null;
     }
     i += 1;
@@ -164,21 +204,47 @@ const parseJs = (source) => {
   return collect(found);
 };
 
-export const parseSpecifiers = (source, kind) => {
-  if (kind === 'scss') return collect(matches(source, SCSS_SPECIFIER));
-  if (kind === 'js') return parseJs(source);
-  if (kind === 'pug') {
-    const found = [];
-    for (const line of source.split(/\r?\n/)) {
-      const match = PUG_TARGET.exec(line);
-      if (!match) continue;
-      const target = match[1];
-      // Root-relative targets are not resolved against the importing file.
-      if (target.startsWith('/')) continue;
-      found.push(target.startsWith('.') ? target : `./${target}`);
+const parseScss = (source) => {
+  const stripped = stripSassComments(source);
+  const found = matches(stripped, SCSS_SPECIFIER);
+  for (const match of stripped.matchAll(SCSS_IMPORT)) {
+    const statementStart = match.index + match[0].length - match[1].length;
+    for (const quoted of match[1].matchAll(SCSS_IMPORT_URL)) {
+      if (quoted[1]) found.push({ index: statementStart + quoted.index, specifier: quoted[1] });
     }
-    return [...new Set(found)];
   }
+  return collect(found);
+};
+
+const parsePug = (source) => {
+  const found = [];
+  let commentIndent = null;
+  for (const line of source.split(/\r?\n/)) {
+    if (line.trim() === '') continue;
+    const indent = line.length - line.trimStart().length;
+    if (commentIndent !== null) {
+      // A comment owns every more-indented line that follows it.
+      if (indent > commentIndent) continue;
+      commentIndent = null;
+    }
+    if (line.trimStart().startsWith('//')) {
+      commentIndent = indent;
+      continue;
+    }
+    const match = PUG_TARGET.exec(line);
+    if (!match) continue;
+    const target = match[1];
+    // Root-relative targets are not resolved against the importing file.
+    if (target.startsWith('/')) continue;
+    found.push(target.startsWith('.') ? target : `./${target}`);
+  }
+  return [...new Set(found)];
+};
+
+export const parseSpecifiers = (source, kind) => {
+  if (kind === 'scss') return parseScss(source);
+  if (kind === 'js') return parseJs(source);
+  if (kind === 'pug') return parsePug(source);
   throw new Error(`unknown file kind: ${kind}`);
 };
 
@@ -213,7 +279,7 @@ export const verifyPathCase = (root, target, readdir = readdirSync) => {
   const rootAbs = resolve(root);
   const targetAbs = resolve(target);
   const rel = relative(rootAbs, targetAbs);
-  if (rel.startsWith('..') || isAbsolute(rel)) return { status: 'outside' };
+  if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return { status: 'outside' };
   const segments = rel === '' ? [] : rel.split(sep);
   let current = rootAbs;
   let at = '';
@@ -261,6 +327,8 @@ const checkFile = (root, file, violations) => {
     for (const candidate of candidatePaths(file, specifier, kind)) {
       const result = verifyPathCase(root, candidate);
       if (result.status === 'ok') {
+        // A bare directory is not a resolved module; keep trying index files.
+        if (statSync(candidate).isDirectory()) continue;
         resolved = true;
         break;
       }

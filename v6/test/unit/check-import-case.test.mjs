@@ -45,6 +45,22 @@ test('scss: parses @use/@forward/@import, ignores bare packages and url()', () =
   assert.deepEqual(parseSpecifiers(source, 'scss'), ['./tokens', './mixins']);
 });
 
+test('scss: ignores commented-out directives', () => {
+  const source = `
+// @use './line-comment';
+/* @forward './block-comment'; */
+@use './real';
+`;
+  assert.deepEqual(parseSpecifiers(source, 'scss'), ['./real']);
+});
+
+test('scss: checks every URL in a comma-separated @import', () => {
+  assert.deepEqual(
+    parseSpecifiers("@import './a', url('./ignored.css'), './b';", 'scss'),
+    ['./a', './b'],
+  );
+});
+
 test('js: parses static, side-effect, multi-line, dynamic and export-from imports', () => {
   const source = `
 import x from './static.js';
@@ -67,6 +83,14 @@ import pkg from 'pkg';
   ]);
 });
 
+test('js: skips interpolated template literals but keeps static ones', () => {
+  const source = `
+const a = await import(\`./\${name}.js\`);
+const b = await import(\`./static.js\`);
+`;
+  assert.deepEqual(parseSpecifiers(source, 'js'), ['./static.js']);
+});
+
 test('pug: parses include/extends and normalizes bare targets to ./', () => {
   const source = `
 include ./partial.pug
@@ -75,6 +99,17 @@ include /absolute.pug
 `;
   assert.deepEqual(parseSpecifiers(source, 'pug'), ['./partial.pug', './layout']);
   assert.deepEqual(parseSpecifiers('include partial.pug', 'pug'), ['./partial.pug']);
+});
+
+test('pug: ignores include/extends inside comment blocks', () => {
+  const source = `
+//- unbuffered
+  include ./disabled.pug
+// buffered
+  extends ./layout
+include ./real.pug
+`;
+  assert.deepEqual(parseSpecifiers(source, 'pug'), ['./real.pug']);
 });
 
 test('candidatePaths: scss tokens partial resolves first', () => {
@@ -142,6 +177,15 @@ test('verifyPathCase: target escaping root is outside', () => {
   assert.deepEqual(verifyPathCase(root, resolve(root, '..', 'escape.scss')), { status: 'outside' });
 });
 
+test('verifyPathCase: a segment starting with dots is not outside', () => {
+  const root = resolve(tmpdir(), 'import-case-fake-dotdot');
+  const readdir = fakeReaddir(root, { '.': ['..data'], '..data': ['file.scss'] });
+  assert.deepEqual(
+    verifyPathCase(root, resolve(root, '..data/file.scss'), readdir),
+    { status: 'ok' },
+  );
+});
+
 test('cli: the real tree has no case mismatches', () => {
   const result = runCli([]);
   assert.equal(result.status, 0, result.stderr);
@@ -173,6 +217,30 @@ test('cli: a missing first candidate continues to the ok one', () => {
     assert.match(result.stdout, /no case mismatches/);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('cli: a directory without an index is unresolved, a directory with index.js resolves', () => {
+  const withoutIndex = makeTree({
+    'src/js/app.js': "import './components';\n",
+    'src/js/components/notes.txt': '',
+  });
+  try {
+    const result = runCli([withoutIndex]);
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stdout, /missing: /);
+  } finally {
+    rmSync(withoutIndex, { recursive: true, force: true });
+  }
+  const withIndex = makeTree({
+    'src/js/app.js': "import './components';\n",
+    'src/js/components/index.js': '',
+  });
+  try {
+    const result = runCli([withIndex]);
+    assert.equal(result.status, 0, result.stdout);
+  } finally {
+    rmSync(withIndex, { recursive: true, force: true });
   }
 });
 
