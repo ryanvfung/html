@@ -6,7 +6,7 @@ $(function(){
     offset: offset
   });
   $(window).scroll( function () {
-    if ( $('body').scrollTop() > $('main').position().top - $('header .navbar').height() - 8 ) {
+    if ( $(window).scrollTop() > $('main').position().top - $('header .navbar').height() - 8 ) {
       $('.c-sidebar .navbar').addClass('sticky');
     } else {
       $('.c-sidebar .navbar').removeClass('sticky');
@@ -16,7 +16,7 @@ $(function(){
   /* page scroll progress bar */
   $(document).scroll(function(){
     $("#scroll-progress-bar").css("right",
-      100 * (1 - $("body").scrollTop() / ($("body").height() - window.innerHeight)) + "%"
+      100 * (1 - $(window).scrollTop() / ($("body").height() - window.innerHeight)) + "%"
     );
   });
 });
