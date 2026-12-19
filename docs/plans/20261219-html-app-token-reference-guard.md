@@ -1,7 +1,7 @@
 # Token-Reference Guard Implementation Plan
 
 **Goal:** Add a zero-dependency token-reference guard that (1) flags any `var(--…)` reference not defined by the token source or a local custom-property definition, (2) is unit-tested, (3) is wired into `npm run check:tokens` and `verify`, and (4) is documented in the v6 README.
-**Architecture:** One Node ESM script at `v6/scripts/check-token-refs.mjs` reuses `parseTokens` from `v6/scripts/gen-spec.mjs`. Definitions = every token name plus every `--name:` declaration in the scanned sources; references = every `var(--name…)`. `findUndefinedReferences` returns the sorted set difference; the CLI exits 1 listing `<relative-path>: <--name>` per undefined reference or exits 0 with one summary line. Scanned sources: `v6/src/tokens/_tokens.scss`, `v6/src/tokens/_tailwind-theme.css`, and `v6/src/styles/**/*.scss`. Unit tests drive the pure functions with inline fixtures plus one CLI integration check; `package.json` and `README.md` wire and document it.
+**Architecture:** One Node ESM script at `v6/scripts/check-token-refs.mjs` reuses `parseTokens` and `stripComments` from `v6/scripts/gen-spec.mjs`. Definitions = every token name plus every `--name:` declaration in the scanned sources; references = every `var(--name…)`. `findUndefinedReferences` returns the sorted set difference; the CLI exits 1 listing `<relative-path>: <--name>` per undefined reference or exits 0 with one summary line. Scanned sources: `v6/src/tokens/_tokens.scss`, `v6/src/tokens/_tailwind-theme.css`, and `v6/src/styles/**/*.scss`. Unit tests drive the pure functions with inline fixtures plus one CLI integration check; `package.json` and `README.md` wire and document it.
 **Spec:** prompt-only
 **Assumptions:**
 - Node ≥ 22 is available (measured v24.15.0) so `node --test`, `import.meta.dirname`, and ESM `.mjs` files work.
@@ -12,7 +12,7 @@
 
 **Global Constraints:**
 - Node built-ins only (`node:fs`, `node:path`, `node:test`, `node:assert/strict`, `node:child_process`); no new dependencies, no network.
-- Reuse `parseTokens` from `v6/scripts/gen-spec.mjs`; do not duplicate token parsing.
+- Reuse `parseTokens` and `stripComments` from `v6/scripts/gen-spec.mjs`; do not duplicate token parsing or comment stripping.
 - CLI contract: clean tree → exit 0 and a line containing `no undefined references`; violation → exit 1 and one `<relative-path>: <--name>` line per undefined reference.
 - Do not hand-edit `dist/` or generated artifacts; this feature changes neither.
 - All commands run from `v6/`; PowerShell-native commands only; LF endings.
@@ -38,8 +38,8 @@
 **Interfaces:**
 - Consumes: `parseTokens(source) -> {name, value}[]` from `v6/scripts/gen-spec.mjs`; `node:fs`, `node:path`.
 - Produces:
-  - `collectCustomProperties(css) -> string[]` — sorted unique `--name` declarations, comments stripped.
-  - `collectVarReferences(css) -> string[]` — sorted unique `--name` inside `var(...)`, comments stripped.
+  - `collectCustomProperties(css) -> string[]` — sorted unique `--name` declarations, comments stripped via `stripComments`.
+  - `collectVarReferences(css) -> string[]` — sorted unique `--name` inside `var(...)`, comments stripped via `stripComments`.
   - `findUndefinedReferences(definitions, references) -> string[]` — sorted references absent from definitions.
   - CLI `node scripts/check-token-refs.mjs`: root resolved from `import.meta.dirname`; summary format `check-token-refs: <R> references across <F> files; no undefined references`.
 
