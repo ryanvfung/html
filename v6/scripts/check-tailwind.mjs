@@ -12,7 +12,7 @@ try {
   writeFileSync(probe, '<div class="bg-surface-canvas p-4 text-sm font-display"></div>');
   execFileSync(process.execPath, [cli, '-i', 'src/tokens/_tailwind-theme.css', '-o', out], { cwd: root, stdio: 'pipe' });
   const css = readFileSync(out, 'utf8');
-  for (const needle of ['--spacing-4: var(--space-4)', '.bg-surface-canvas']) {
+  for (const needle of ['--spacing-4: var(--space-4)', '.bg-surface-canvas', '.text-sm', '.font-display']) {
     if (!css.includes(needle)) throw new Error(`check-tailwind: missing ${needle}`);
   }
   console.log('check-tailwind: @theme mappings resolve to token variables');
