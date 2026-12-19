@@ -1,0 +1,105 @@
+# Color-Literal Guard Implementation Plan
+
+**Goal:** Fail the v6 check pipeline when an authored style or template source contains a raw color literal (hex, `rgb()`/`rgba()`, `hsl()`/`hsla()`) instead of a token reference, so a color can never bypass the three-tier token system.
+
+**Architecture:** Zero-dependency Node guard in `v6/scripts/`, mirroring `check-token-refs.mjs`: one exported pure scanner (`collectColorLiterals`) plus a CLI walker over `src/styles` and `src/pug`, reusing `stripComments` from `gen-spec.mjs`; unit-tested with `node --test`, wired as `check:literals` into `verify`, documented in `v6/README.md`. Motivating contract: `v6/DESIGN.md` § Token philosophy and § Do not ("Hardcoded hex in demo assets (SVG, Pug inline)", "Pure `#000`/`#fff` surfaces").
+
+**Spec:** prompt-only (orchestration brief; no design doc for this feature)
+
+**Assumptions:**
+- Authored scope is `src/styles/**/*.{scss,css}` and `src/pug/**/*.pug`, excluding the two generated files (`src/styles/_spec-generated.scss`, `src/pug/_generated.pug`) that must display raw token values; `src/tokens/_tokens.scss` is the value truth and stays out of scope.
+- A literal is reported only inside a declaration segment: text after the first `:` of a segment ending at `;`, `}`, or a newline (a segment ending at `{` is a selector). This keeps Pug ids (`main#main`), href fragments (`href="#main"`) and hex-shaped id selectors (`#fade {`) out; a hex-shaped fragment inside `url()` or a Pug attribute value is a known false positive, documented in the script header.
+- `stripComments` from `gen-spec.mjs` is reused for comment removal (Pug `//-` lines strip to empty as a side effect).
+- No `node_modules` is required: the guard and its tests use Node built-ins only, so acceptance runs with `node` / `npm run` directly.
+
+**Global Constraints:**
+- Zero dependencies: Node built-ins only; reuse `stripComments` from `./gen-spec.mjs`; no new package.
+- Exit codes match the sibling guards: 0 clean, 1 violations (stdout), 2 operational error (stderr, `check-color-literals: <message>`).
+- Violation shape: `<root-relative posix path>: <literal>`; summary shape: `check-color-literals: <N> files scanned; no raw color literals`.
+- Commit format: `<verb>: <summary> - docs/plans/20261219-html-app-color-literal-guard.md`.
+- PowerShell-native / git-builtin commands only; `npm` commands run from `v6/`.
+
+**Size check:** ~4 tasks / ~4 files → single plan
+
+**Requirement coverage:** detect + report → Task 1; prove every rule and the 0/1/2 exits → Task 2; run in the pipeline → Task 3; document → Task 4.
+
+### Task 1: Scanner core and CLI
+
+**Files:**
+- Create `v6/scripts/check-color-literals.mjs`
+
+**Interfaces:**
+- Consumes: `stripComments(source: string): string` from `./gen-spec.mjs`; `node:fs`, `node:path`, `node:url`.
+- Produces: `EXCLUDED_FILES: Set<string>` = {`src/styles/_spec-generated.scss`, `src/pug/_generated.pug`}; `collectColorLiterals(source: string): Array<{ literal: string, index: number }>`; CLI `node scripts/check-color-literals.mjs [root]` (root defaults to `import.meta.dirname/..`) with exits 0/1/2.
+
+**Rule (no placeholders):**
+1. Walk `src/styles` and `src/pug` under the root, sorted, keeping `.scss`, `.css`, `.pug`; skip `EXCLUDED_FILES`.
+2. `stripped = stripComments(source)`; split into segments at `{`, `}`, `;` and `\n`, remembering each segment's terminator.
+3. A segment is a declaration when its terminator is not `{` and it contains `:`; scan only the text after its first `:`.
+4. Color pattern (fresh regex per call, or `lastIndex = 0`): `/#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![0-9a-zA-Z_-])|\b(?:rgba?|hsla?)\(/g`.
+5. Print one `<relative posix path>: <literal>` line per match (file order, then source order); any violation sets exit 1.
+6. Clean: `check-color-literals: <N> files scanned; no raw color literals`.
+7. Any thrown error (unreadable root, missing scanned dir): `check-color-literals: <message>` on stderr, exit 2.
+
+**Delegable:** yes
+
+**Acceptance:**
+- [ ] CLI on the real tree exits 0 and prints the summary shape (`pre-state: 12 files scanned (9 styles + 3 pug), 0 literals at 551fb75 on 2026-12-19`): `node v6/scripts/check-color-literals.mjs` → `/^check-color-literals: \d+ files scanned; no raw color literals$/`.
+- [ ] A fixture root with `src/styles/bad.scss` containing `color: #fff;` and an empty `src/pug/` (so the walk completes) exits 1 and prints `src/styles/bad.scss: #fff` (`pre-state: no CLI exists; 0 violation lines`).
+- [ ] A root without the scanned dirs exits 2 with `check-color-literals: ` on stderr (`pre-state: no CLI exists; 0 stderr lines`).
+
+**Verification:** `node v6/scripts/check-color-literals.mjs` → Expected: exit 0 and the summary line; `node v6/scripts/check-color-literals.mjs <temp-fixture>` → Expected: exit 1 with exactly `src/styles/bad.scss: #fff`.
+
+### Task 2: Unit tests
+
+**Files:**
+- Create `v6/test/unit/check-color-literals.test.mjs`
+
+**Interfaces:**
+- Consumes: `collectColorLiterals`, `EXCLUDED_FILES` from `../../scripts/check-color-literals.mjs`; `spawnSync` from `node:child_process`; `mkdtempSync`, `mkdirSync`, `writeFileSync`, `rmSync` from `node:fs`.
+- Produces: none (test file).
+
+**Fixture helper:** `makeRoot(files)` creates a temp root with both `src/styles/` and `src/pug/` present (a missing dir is the exit-2 case, covered by (k)) and writes the given relative files; every test removes the root in `t.after`.
+
+**Acceptance (one test each):**
+- [ ] (a) flags `#fff`, `#f60`, `#331800` and `#11223344` in declaration values.
+- [ ] (b) flags `rgb(`, `rgba(`, `hsl(` and `hsla(`.
+- [ ] (c) ignores literals in `/* block */` and `// line` comments.
+- [ ] (d) ignores hex-shaped id selectors (`#abc {`, `#fade {`).
+- [ ] (e) ignores Pug `main#main` and `a(href="#main")`.
+- [ ] (f) flags Pug `div(style="color:#f60")`.
+- [ ] (g) flags both declarations in `.a { color: #111; background: #222; }`.
+- [ ] (h) excludes the generated files: `EXCLUDED_FILES.has('src/pug/_generated.pug')`, and a fixture whose only hex lives in `src/styles/_spec-generated.scss` reports no violation.
+- [ ] (i) CLI on the real tree exits 0 with the summary and empty stderr.
+- [ ] (j) CLI on a temp fixture exits 1 with exactly `src/styles/bad.scss: #fff`.
+- [ ] (k) CLI on an empty root exits 2 with `^check-color-literals: ` on stderr and empty stdout.
+
+**Verification:** `node --test v6/test/unit/check-color-literals.test.mjs` → Expected: `# fail 0` and `# pass ≥ 11` (`pre-state: test file absent, 0 tests at 551fb75 on 2026-12-19`).
+
+### Task 3: Wire `check:literals` into scripts and `verify`
+
+**Files:**
+- Modify `v6/package.json`
+
+**Interfaces:**
+- Produces: npm script `check:literals`; `verify` includes it.
+
+**Acceptance:**
+- [ ] `scripts` gains `"check:literals": "node scripts/check-color-literals.mjs"` (`pre-state: 0 matches for check:literals at 551fb75 on 2026-12-19`).
+- [ ] `verify` reads `... && npm run check:parity && npm run check:literals && npm run lint && ...` (`pre-state: 0 matches for 'check:parity && npm run check:literals'`).
+- [ ] `npm run check:literals` exits 0 with the summary line.
+
+**Verification:** `npm run check:literals` → Expected: summary line, exit 0; `Select-String -Path v6/package.json -Pattern 'check:literals'` → Expected: 2 matches (script + verify).
+
+### Task 4: Document the guard in the README
+
+**Files:**
+- Modify `v6/README.md` (Commands section, after the `check:parity` bullet)
+
+**Interfaces:**
+- Produces: none.
+
+**Acceptance:**
+- [ ] The Commands list carries exactly one new bullet: ``- `npm run check:literals` — fails when authored CSS or Pug contains a raw color literal instead of a token reference`` (`pre-state: 0 check:literals matches in v6/README.md at 551fb75 on 2026-12-19`).
+
+**Verification:** `Select-String -Path v6/README.md -Pattern 'check:literals'` → Expected: 1 match.
